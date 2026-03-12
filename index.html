@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Booktronite MVP</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #121a33;
+      --panel-2: #182347;
+      --text: #eef2ff;
+      --muted: #aab4d6;
+      --accent: #7c9cff;
+      --ok: #30d179;
+      --warn: #ffcd57;
+      --danger: #ff6d7f;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top right, #1a2a57, var(--bg) 45%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .container {
+      width: min(1100px, 95vw);
+      margin: 0 auto;
+      padding: 24px 0 56px;
+    }
+
+    h1, h2, h3, p { margin: 0; }
+
+    .hero {
+      padding: 22px;
+      border-radius: 14px;
+      background: linear-gradient(140deg, #223673 0%, #1d2a53 70%);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+      margin-bottom: 22px;
+    }
+
+    .hero p { margin-top: 8px; color: var(--muted); max-width: 72ch; }
+
+    .grid {
+      display: grid;
+      gap: 16px;
+      grid-template-columns: 320px 1fr;
+    }
+
+    .panel {
+      background: rgba(18, 26, 51, 0.95);
+      border: 1px solid rgba(140, 163, 255, 0.2);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .author-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .author-btn {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid rgba(140, 163, 255, 0.25);
+      background: var(--panel-2);
+      color: var(--text);
+      border-radius: 10px;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .author-btn.active {
+      border-color: var(--accent);
+      outline: 2px solid rgba(124, 156, 255, 0.35);
+    }
+
+    .meta {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .chip {
+      background: #0d1530;
+      border: 1px solid rgba(124, 156, 255, 0.4);
+      border-radius: 999px;
+      font-size: 0.85rem;
+      padding: 4px 10px;
+      color: #cfdbff;
+    }
+
+    .tier-grid {
+      display: grid;
+      gap: 10px;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      margin-top: 12px;
+    }
+
+    .tier {
+      padding: 10px;
+      border-radius: 10px;
+      background: #101a38;
+      border: 1px solid rgba(124, 156, 255, 0.25);
+    }
+
+    .tier strong { color: #d5e0ff; }
+
+    .columns {
+      display: grid;
+      gap: 14px;
+      grid-template-columns: 1fr 1fr;
+      margin-top: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      border-radius: 8px;
+      border: 1px solid rgba(124, 156, 255, 0.35);
+      background: #0a132c;
+      color: var(--text);
+      padding: 9px;
+      font: inherit;
+    }
+
+    textarea { resize: vertical; min-height: 82px; }
+
+    button.primary {
+      margin-top: 10px;
+      background: var(--accent);
+      color: #071130;
+      border: none;
+      border-radius: 9px;
+      padding: 10px 12px;
+      font-weight: 650;
+      cursor: pointer;
+    }
+
+    .flash {
+      margin-top: 8px;
+      font-size: 0.9rem;
+      color: var(--ok);
+      min-height: 1.2em;
+    }
+
+    .post-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .post {
+      border-radius: 10px;
+      padding: 10px;
+      background: #0e1735;
+      border: 1px solid rgba(124, 156, 255, 0.24);
+    }
+
+    .locked { color: var(--warn); font-size: 0.85rem; margin-top: 6px; }
+
+    .admin-toggle {
+      margin-top: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .admin-panel { margin-top: 10px; display: none; }
+    .admin-panel.open { display: block; }
+
+    @media (max-width: 900px) {
+      .grid { grid-template-columns: 1fr; }
+      .columns { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <section class="hero">
+      <h1>Booktronite – MVP „Patronite dla autorów książek”</h1>
+      <p>
+        Wspieraj twórców literatury w modelu subskrypcyjnym. Czytaj rozdziały przed premierą,
+        głosuj na decyzje fabularne i buduj bliższą relację z autorem.
+      </p>
+    </section>
+
+    <main class="grid">
+      <aside class="panel">
+        <h2>Autorzy</h2>
+        <p class="meta">Wybierz autora, którego chcesz wspierać.</p>
+        <div id="authorList" class="author-list"></div>
+      </aside>
+
+      <section class="panel">
+        <h2 id="authorName">—</h2>
+        <p id="authorPitch" class="meta"></p>
+        <div id="authorStats" class="stats"></div>
+
+        <h3 style="margin-top:14px">Progi wsparcia</h3>
+        <div id="tiers" class="tier-grid"></div>
+
+        <div class="columns">
+          <section>
+            <h3>Wesprzyj autora</h3>
+            <form id="supportForm">
+              <label for="supporter">Imię wspierającego</label>
+              <input id="supporter" required placeholder="np. Ola" />
+
+              <label for="email">Email</label>
+              <input id="email" type="email" required placeholder="ola@mail.com" />
+
+              <label for="tier">Próg</label>
+              <select id="tier" required></select>
+
+              <label for="amount">Kwota miesięczna (PLN)</label>
+              <input id="amount" type="number" min="5" step="1" required />
+
+              <label for="message">Wiadomość do autora</label>
+              <textarea id="message" placeholder="Twoja historia mnie inspiruje..."></textarea>
+
+              <button class="primary" type="submit">Aktywuj wsparcie</button>
+              <div id="flash" class="flash"></div>
+            </form>
+          </section>
+
+          <section>
+            <h3>Serializowane rozdziały</h3>
+            <p class="meta">Część treści jest odblokowywana od wyższego progu.</p>
+            <div id="posts" class="post-list"></div>
+
+            <label class="admin-toggle">
+              <input type="checkbox" id="adminMode" />
+              Tryb autora (demo): dodaj nowy rozdział
+            </label>
+
+            <form id="adminPanel" class="admin-panel">
+              <label for="chapterTitle">Tytuł rozdziału</label>
+              <input id="chapterTitle" />
+
+              <label for="chapterTier">Minimalny próg dostępu</label>
+              <select id="chapterTier"></select>
+
+              <label for="chapterText">Treść / zajawka</label>
+              <textarea id="chapterText"></textarea>
+
+              <button class="primary" type="submit">Opublikuj rozdział</button>
+            </form>
+          </section>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const baseAuthors = [
+      {
+        id: 'anna',
+        name: 'Anna Cieńska',
+        pitch: 'Dark fantasy w odcinkach + komentarze audio „jak powstała scena”.',
+        genre: 'Fantastyka',
+        goal: 'Finansowanie redakcji i lektora do mini-audycji',
+        tiers: [
+          { id: 'reader', name: 'Czytelnik', amount: 15, perks: 'Dostęp do 2 rozdziałów/miesiąc' },
+          { id: 'insider', name: 'Insider', amount: 35, perks: 'Wcześniejszy dostęp + ankiety fabularne' },
+          { id: 'oracle', name: 'Wyrocznia', amount: 60, perks: 'Dedykacja postaci + AMA z autorką' }
+        ],
+        posts: [
+          { title: 'Rozdział 1: Popiół po bogach', body: 'W ruinach starej twierdzy odnaleziono mapę...', minTier: 0 },
+          { title: 'Rozdział 2: Krew i atrament', body: 'Płatni wspierający wybierają, komu zaufa bohaterka.', minTier: 1 }
+        ]
+      },
+      {
+        id: 'marek',
+        name: 'Marek Gaj',
+        pitch: 'Kryminał miejski publikowany co tydzień. Fani wpływają na tropy śledztwa.',
+        genre: 'Kryminał',
+        goal: 'Stały harmonogram publikacji i oprawa dźwiękowa',
+        tiers: [
+          { id: 'starter', name: 'Starter', amount: 12, perks: 'Nowy odcinek co tydzień' },
+          { id: 'detective', name: 'Detektyw', amount: 29, perks: 'Głosowanie na kierunek śledztwa' },
+          { id: 'producer', name: 'Producent', amount: 55, perks: 'Miesięczny live + podziękowanie w książce' }
+        ],
+        posts: [
+          { title: 'Akt 1: Ulica Solna', body: 'Detektyw Lena odkrywa pierwszą fałszywą tożsamość.', minTier: 0 },
+          { title: 'Akt 2: Milczący świadek', body: 'Nagranie audio z miejsca zbrodni tylko dla progu Detektyw+.', minTier: 1 }
+        ]
+      }
+    ];
+
+    const dbKey = 'booktronite-mvp-data-v1';
+    const storage = JSON.parse(localStorage.getItem(dbKey) || '{}');
+    const authors = storage.authors || baseAuthors;
+    const supportMap = storage.supportMap || {};
+
+    let selectedAuthorId = authors[0].id;
+
+    const el = {
+      authorList: document.getElementById('authorList'),
+      authorName: document.getElementById('authorName'),
+      authorPitch: document.getElementById('authorPitch'),
+      authorStats: document.getElementById('authorStats'),
+      tiers: document.getElementById('tiers'),
+      tierSelect: document.getElementById('tier'),
+      amount: document.getElementById('amount'),
+      supportForm: document.getElementById('supportForm'),
+      flash: document.getElementById('flash'),
+      posts: document.getElementById('posts'),
+      adminMode: document.getElementById('adminMode'),
+      adminPanel: document.getElementById('adminPanel'),
+      chapterTitle: document.getElementById('chapterTitle'),
+      chapterTier: document.getElementById('chapterTier'),
+      chapterText: document.getElementById('chapterText')
+    };
+
+    function save() {
+      localStorage.setItem(dbKey, JSON.stringify({ authors, supportMap }));
+    }
+
+    function currentAuthor() {
+      return authors.find((a) => a.id === selectedAuthorId);
+    }
+
+    function supportersFor(authorId) {
+      return supportMap[authorId] || [];
+    }
+
+    function renderAuthors() {
+      el.authorList.innerHTML = '';
+      authors.forEach((author) => {
+        const btn = document.createElement('button');
+        btn.className = `author-btn ${author.id === selectedAuthorId ? 'active' : ''}`;
+        btn.innerHTML = `<strong>${author.name}</strong><div class="meta">${author.genre}</div>`;
+        btn.onclick = () => {
+          selectedAuthorId = author.id;
+          render();
+        };
+        el.authorList.appendChild(btn);
+      });
+    }
+
+    function renderTiers(author) {
+      el.tiers.innerHTML = '';
+      el.tierSelect.innerHTML = '';
+      el.chapterTier.innerHTML = '';
+
+      author.tiers.forEach((tier, idx) => {
+        const box = document.createElement('article');
+        box.className = 'tier';
+        box.innerHTML = `<strong>${tier.name} – ${tier.amount} PLN</strong><p class="meta">${tier.perks}</p>`;
+        el.tiers.appendChild(box);
+
+        const option = document.createElement('option');
+        option.value = idx;
+        option.textContent = `${tier.name} (${tier.amount} PLN)`;
+        el.tierSelect.appendChild(option);
+
+        const chapterOption = option.cloneNode(true);
+        el.chapterTier.appendChild(chapterOption);
+      });
+
+      el.amount.value = author.tiers[0].amount;
+    }
+
+    function renderPosts(author) {
+      const patrons = supportersFor(author.id);
+      const maxTier = patrons.length ? Math.max(...patrons.map((p) => Number(p.tierIndex))) : -1;
+      el.posts.innerHTML = '';
+
+      author.posts.forEach((post) => {
+        const article = document.createElement('article');
+        article.className = 'post';
+        const isUnlocked = post.minTier <= maxTier;
+
+        article.innerHTML = `
+          <strong>${post.title}</strong>
+          <p class="meta">${isUnlocked ? post.body : 'Treść ukryta. Wesprzyj autora, aby odblokować.'}</p>
+          ${isUnlocked ? '' : `<div class="locked">Wymagany próg: ${author.tiers[post.minTier].name}</div>`}
+        `;
+
+        el.posts.appendChild(article);
+      });
+    }
+
+    function renderStats(author) {
+      const patrons = supportersFor(author.id);
+      const monthly = patrons.reduce((sum, p) => sum + Number(p.amount), 0);
+      el.authorStats.innerHTML = `
+        <span class="chip">Gatunek: ${author.genre}</span>
+        <span class="chip">Cel: ${author.goal}</span>
+        <span class="chip">Patroni: ${patrons.length}</span>
+        <span class="chip">MRR: ${monthly} PLN</span>
+      `;
+    }
+
+    function render() {
+      const author = currentAuthor();
+      renderAuthors();
+      el.authorName.textContent = author.name;
+      el.authorPitch.textContent = author.pitch;
+      renderStats(author);
+      renderTiers(author);
+      renderPosts(author);
+      el.flash.textContent = '';
+    }
+
+    el.tierSelect.addEventListener('change', () => {
+      const tier = currentAuthor().tiers[Number(el.tierSelect.value)];
+      el.amount.value = tier.amount;
+    });
+
+    el.supportForm.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const author = currentAuthor();
+      const entry = {
+        supporter: document.getElementById('supporter').value.trim(),
+        email: document.getElementById('email').value.trim(),
+        tierIndex: Number(el.tierSelect.value),
+        amount: Number(el.amount.value),
+        message: document.getElementById('message').value.trim(),
+        createdAt: new Date().toISOString()
+      };
+
+      if (!supportMap[author.id]) supportMap[author.id] = [];
+      supportMap[author.id].push(entry);
+      save();
+
+      el.flash.textContent = `Dziękujemy! ${entry.supporter} wspiera ${author.name} kwotą ${entry.amount} PLN/mies.`;
+      el.supportForm.reset();
+      el.amount.value = author.tiers[0].amount;
+      renderStats(author);
+      renderPosts(author);
+    });
+
+    el.adminMode.addEventListener('change', () => {
+      el.adminPanel.classList.toggle('open', el.adminMode.checked);
+    });
+
+    el.adminPanel.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const author = currentAuthor();
+      author.posts.unshift({
+        title: el.chapterTitle.value.trim() || 'Nowy rozdział',
+        body: el.chapterText.value.trim() || 'Zajawka nowego rozdziału.',
+        minTier: Number(el.chapterTier.value || 0)
+      });
+      save();
+      el.adminPanel.reset();
+      renderPosts(author);
+      el.flash.textContent = 'Nowy rozdział został opublikowany (demo).';
+    });
+
+    render();
+  </script>
+</body>
+</html>
